@@ -1,5 +1,6 @@
 // log
 import store from "../store";
+import { callContract } from "../../wallet/contract";
 
 const fetchDataRequest = () => {
   return {
@@ -26,34 +27,42 @@ export const fetchData = (account) => {
   return async (dispatch) => {
     dispatch(fetchDataRequest());
     try {
-      let getJTokenBalance = await store
-        .getState()
-        .blockchain.JTOKEN.methods.balanceOf(account)
-        .call();
-      let getPlayerNFT = await store
-        .getState()
-        .blockchain.RANDOMNFT.methods.getAllTokensForUser(account)
-        .call();
-      let getSellingNFT = await store
-        .getState()
-        .blockchain.MARKETPLACE.methods.fetchSellingItems(account)
-        .call();
-      let checkApprove = await store
-        .getState()
-        .blockchain.RANDOMNFT.methods.isApprovedForAll(account, MarketPlaceAddress)
-        .call();
-      let retrieveMarketplace = await store
-        .getState()
-        .blockchain.MARKETPLACE.methods.fetchMarketItems()
-        .call();
-      let approveMarketplace = await store
-        .getState()
-        .blockchain.JTOKEN.methods.allowance(account, MarketPlaceAddress)
-        .call();
-      let balance = await store
-        .getState()
-        .blockchain.JTOKEN.methods.balanceOf(account)
-        .call();
+      let getJTokenBalance = await callContract(
+        store.getState().blockchain.JTOKEN,
+        "balanceOf",
+        account
+      );
+      let getPlayerNFT = await callContract(
+        store.getState().blockchain.RANDOMNFT,
+        "getAllTokensForUser",
+        account
+      );
+      let getSellingNFT = await callContract(
+        store.getState().blockchain.MARKETPLACE,
+        "fetchSellingItems",
+        account
+      );
+      let checkApprove = await callContract(
+        store.getState().blockchain.RANDOMNFT,
+        "isApprovedForAll",
+        account,
+        MarketPlaceAddress
+      );
+      let retrieveMarketplace = await callContract(
+        store.getState().blockchain.MARKETPLACE,
+        "fetchMarketItems"
+      );
+      let approveMarketplace = await callContract(
+        store.getState().blockchain.JTOKEN,
+        "allowance",
+        account,
+        MarketPlaceAddress
+      );
+      let balance = await callContract(
+        store.getState().blockchain.JTOKEN,
+        "balanceOf",
+        account
+      );
 
       await dispatch(
         fetchDataSuccess({

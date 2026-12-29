@@ -12,7 +12,7 @@ import nft9 from "../../assets/img/img/home/rare9.gif";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Button, Modal, InputGroup, FormControl } from "react-bootstrap";
-import Web3 from "web3";
+import { fromWei, sendContract } from "../../wallet/contract";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
@@ -40,12 +40,16 @@ const Inventory = () => {
   const cancelSell = async (id) => {
     dispatch(setLoadingTrue());
     await toast.promise(
-      blockchain.MARKETPLACE.methods
-        .cancelMarketItem(id)
-        .send({ from: blockchain.account })
-        .once("error", (err) => {
+      sendContract(
+        blockchain.MARKETPLACE,
+        "cancelMarketItem",
+        [id],
+        blockchain.account
+      )
+        .catch((err) => {
           console.log(err);
           dispatch(setLoadingFalse());
+          throw err;
         })
         .then((receipt) => {
           dispatch(setLoadingFalse());
@@ -160,14 +164,13 @@ const Inventory = () => {
                     : null}
                 </h4>
                 <div className="nft__item_action mb-4">
-                  <div>
-                    Price: {Web3.utils.fromWei(String(nft.price), "ether")}{" "}
-                    JTOKEN
-                  </div>
+                  <div>Price: {fromWei(String(nft.price))} JTOKEN</div>
                   <div>
                     <span
                       onClick={
-                        loading.loading ? undefined : () => cancelSell(nft.itemId)
+                        loading.loading
+                          ? undefined
+                          : () => cancelSell(nft.itemId)
                       }
                     >
                       {t("cancel.label")}

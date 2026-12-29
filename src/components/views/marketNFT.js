@@ -12,7 +12,8 @@ import nft8 from "../../assets/img/img/home/rare8.gif";
 import nft9 from "../../assets/img/img/home/rare9.gif";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Col, Button, Modal } from "react-bootstrap";
-import Web3 from "web3";
+import { getAddress, parseEther } from "ethers";
+import { fromWei, sendContract } from "../../wallet/contract";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
@@ -88,9 +89,7 @@ const MarketNFT = () => {
 
   const handleShow = (id, price, seller) => {
     if (!loading.loading) {
-      let tmpaccount = Web3.utils.toChecksumAddress(
-        blockchain.account.toLowerCase()
-      );
+      let tmpaccount = getAddress(blockchain.account.toLowerCase());
       if (seller == tmpaccount) {
         toast.warn("Not allowed to buy own NFT!");
       } else {
@@ -110,12 +109,16 @@ const MarketNFT = () => {
       dispatch(setLoadingTrue());
       console.log("price", price);
       await toast.promise(
-        blockchain.MARKETPLACE.methods
-          .createMarketSale(id, String(price))
-          .send({ from: blockchain.account })
-          .once("error", (err) => {
+        sendContract(
+          blockchain.MARKETPLACE,
+          "createMarketSale",
+          [id, String(price)],
+          blockchain.account
+        )
+          .catch((err) => {
             console.log(err);
             dispatch(setLoadingFalse());
+            throw err;
           })
           .then((receipt) => {
             dispatch(setLoadingFalse());
@@ -134,15 +137,16 @@ const MarketNFT = () => {
   const approveMarketplace = async () => {
     dispatch(setLoadingTrue());
     await toast.promise(
-      blockchain.JTOKEN.methods
-        .approve(
-          MarketPlaceAddress,
-          Web3.utils.toWei(String("9999999999"), "ether")
-        )
-        .send({ from: blockchain.account })
-        .once("error", (err) => {
+      sendContract(
+        blockchain.JTOKEN,
+        "approve",
+        [MarketPlaceAddress, parseEther(String("9999999999")).toString()],
+        blockchain.account
+      )
+        .catch((err) => {
           console.log(err);
           dispatch(setLoadingFalse());
+          throw err;
         })
         .then((receipt) => {
           dispatch(setLoadingFalse());
@@ -552,11 +556,7 @@ const MarketNFT = () => {
                             : null}
                         </h4>
                         <div className="nft__item_action mb-4">
-                          <div>
-                            Price:{" "}
-                            {Web3.utils.fromWei(String(nft.price), "ether")}{" "}
-                            JTOKEN
-                          </div>
+                          <div>Price: {fromWei(String(nft.price))} JTOKEN</div>
                           <div>
                             Seller:{" "}
                             {nft.seller.substring(0, 2) +
