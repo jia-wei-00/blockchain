@@ -14,7 +14,6 @@ import nft3 from "../../assets/img/marketplace/3.png";
 import nft4 from "../../assets/img/marketplace/4.png";
 import nft5 from "../../assets/img/marketplace/5.png";
 import { Image, Col, Row } from "react-bootstrap";
-import LoadingScreen from "react-loading-screen";
 import { BottomScrollListener } from "react-bottom-scroll-listener";
 
 /*eslint eqeqeq:0*/

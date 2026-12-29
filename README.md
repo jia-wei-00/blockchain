@@ -2,7 +2,7 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 ## Requirements
 
-- Node.js 20 (see `.nvmrc`) and Yarn 1 (classic). `yarn.lock` is the only lockfile.
+- Node.js 22 (see `.nvmrc`) and Yarn 1 (classic). `yarn.lock` is the only lockfile.
 - The app uses Create React App 5 via `react-app-rewired`; `config-overrides.js` adds the
   Node core polyfills (`buffer`, `process`, `crypto`, `stream`, ...) that web3 1.x needs
   under webpack 5.
