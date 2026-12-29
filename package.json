@@ -19,23 +19,22 @@
     "font-awesome": "^4.7.0",
     "gh-pages": "^6.3.0",
     "https-browserify": "^1.0.0",
-    "i18next": "^21.6.5",
+    "i18next": "^26.3.4",
     "i18next-xhr-backend": "^3.2.2",
     "moment-timezone": "^0.5.48",
     "os-browserify": "^0.3.0",
     "process": "^0.11.10",
-    "react": "^17.0.2",
+    "react": "^18.3.1",
     "react-app-rewired": "^2.2.1",
     "react-awesome-reveal": "^3.8.1",
     "react-bootstrap": "^2.2.2",
     "react-bottom-scroll-listener": "^5.0.0",
     "react-cool-onclickoutside": "^1.6.2",
-    "react-dom": "^17.0.2",
+    "react-dom": "^18.3.1",
     "react-i18next": "^11.15.3",
-    "react-loading-screen": "^0.0.17",
     "react-photo-gallery": "^8.0.0",
     "react-redux": "^7.2.6",
-    "react-router-dom": "^6.30.6",
+    "react-router-dom": "^7.18.8",
     "react-scripts": "5.0.1",
     "react-select": "^4.3.1",
     "react-slick": "^0.28.1",
@@ -65,11 +64,25 @@
     "deploy": "gh-pages -d build"
   },
   "resolutions": {
-    "node-forge": "^1.4.3",
+    "@svgr/webpack": "^8.1.0",
+    "@tootallnate/once": "^2.0.1",
+    "cross-spawn": "^7.1.2",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "decode-uri-component": "^0.5.1",
+    "domutils": "^4.1.2",
+    "resolve-url-loader": "^5.0.0",
+    "serialize-javascript": "^7.1.7",
+    "webpack-dev-server": "^5.2.7",
+    "websocket-driver": "^0.8.3",
+    "**/eth-lib/ws": "^5.2.8",
     "**/ethjs-unit/bn.js": "^4.12.3",
-    "**/request/form-data": "^2.5.5",
-    "**/request/qs": "^6.14.1",
-    "**/number-to-bn/bn.js": "^4.12.3"
+    "**/number-to-bn/bn.js": "^4.12.3",
+    "**/servify/request": "npm:@cypress/request@^4.0.1",
+    "**/sockjs/uuid": "^11.1.1",
+    "**/swarm-js/got": "^11.8.5",
+    "**/swarm-js/tar": "^8.2.3",
+    "**/web3-eth-accounts/uuid": "^11.1.1"
   },
   "eslintConfig": {
     "extends": [
@@ -90,6 +103,6 @@
     ]
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }
