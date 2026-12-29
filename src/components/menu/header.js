@@ -7,7 +7,6 @@ import { NavLink } from "react-router-dom";
 // import useOnclickOutside from "react-cool-onclickoutside";
 import { Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
-import Web3Modal from "web3modal";
 import { connect } from "../../redux/blockchain/blockchainActions";
 import { useTranslation } from "react-i18next";
 import logo from "../../assets/img/SA-logo.png";
@@ -30,7 +29,6 @@ const Header = () => {
   const [showmenu, btn_icon] = useState(false);
   useEffect(() => {
     dispatch(connect());
-    // connectWeb3();
     const header = document.getElementById("myHeader");
     const totop = document.getElementById("scroll-to-top");
     const sticky = header.offsetTop;

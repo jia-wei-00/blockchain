@@ -20,7 +20,6 @@ import { BottomScrollListener } from "react-bottom-scroll-listener";
 const Marketplace = () => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  var Web3 = require("web3");
   const { spalAddress, spaceShardAddress, MarketPlaceAddress } =
     useBetween(useSharableState);
   const [rarity, setRarity] = useState([]);

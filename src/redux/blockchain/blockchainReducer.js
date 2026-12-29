@@ -4,7 +4,6 @@ const initialState = {
   JTOKEN: null,
   RANDOMNFT: null,
   MARKETPLACE: null,
-  web3: null,
   errorMsg: "",
 };
 
@@ -23,7 +22,6 @@ const blockchainReducer = (state = initialState, action) => {
         JTOKEN: action.payload.JTOKEN,
         RANDOMNFT: action.payload.RANDOMNFT,
         MARKETPLACE: action.payload.MarketPlace,
-        web3: action.payload.web3,
       };
     case "CONNECTION_FAILED":
       return {

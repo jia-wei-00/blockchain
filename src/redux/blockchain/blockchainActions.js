@@ -1,5 +1,5 @@
 // constants
-import Web3 from "web3";
+import { BrowserProvider, Contract } from "ethers";
 import JTOKEN from "../../contracts/JTOKEN.json";
 import RANDOMNFT from "../../contracts/RANDOMNFT.json";
 import MARKETPLACE from "../../contracts/MarketPlace.json";
@@ -45,8 +45,8 @@ export const connect = () => {
     dispatch(connectRequest());
     //CHECK WHETHER METAMASK INSTALLED
     if (window.ethereum) {
-
-      let web3 = new Web3(window.ethereum);
+      // "any": keep working after the wallet switches network and back.
+      const provider = new BrowserProvider(window.ethereum, "any");
 
       try {
         await window.ethereum.request({
@@ -88,17 +88,20 @@ export const connect = () => {
           RANDOMNFTNetworkData ||
           MarketPlaceNetworkData
         ) {
-          const JToken = new web3.eth.Contract(
+          const JToken = new Contract(
+            JTOKENNetworkData.address,
             JTOKEN.abi,
-            JTOKENNetworkData.address
+            provider
           );
-          const RandomNFT = new web3.eth.Contract(
+          const RandomNFT = new Contract(
+            RANDOMNFTNetworkData.address,
             RANDOMNFT.abi,
-            RANDOMNFTNetworkData.address
+            provider
           );
-          const marketPlace = new web3.eth.Contract(
+          const marketPlace = new Contract(
+            MarketPlaceNetworkData.address,
             MARKETPLACE.abi,
-            MarketPlaceNetworkData.address
+            provider
           );
 
           dispatch(
@@ -108,7 +111,6 @@ export const connect = () => {
               JTOKEN: JToken,
               RANDOMNFT: RandomNFT,
               MarketPlace: marketPlace,
-              web3: web3,
             })
           );
           // Add listeners start
@@ -129,7 +131,6 @@ export const connect = () => {
                   JTOKEN: JToken,
                   RANDOMNFT: RandomNFT,
                   MarketPlace: marketPlace,
-                  web3: web3,
                 })
               );
             }

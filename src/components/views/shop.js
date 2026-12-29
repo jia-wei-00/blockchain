@@ -12,6 +12,8 @@ import {
 import { useTranslation } from "react-i18next";
 import Inventory from "./inventory";
 import OnMarket from "./onmarket";
+import { id, parseEther } from "ethers";
+import { callContract, sendContract } from "../../wallet/contract";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -117,7 +119,6 @@ const GlobalStyles = createGlobalStyle`
 const Shop = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  var Web3 = require("web3");
   const blockchain = useSelector((state) => state.blockchain);
   const data = useSelector((state) => state.data);
   const loading = useSelector((state) => state.loading.loading);
@@ -127,12 +128,17 @@ const Shop = () => {
   const [openMenu1, setOpenMenu1] = useState(false);
 
   const checkNFTApproval = () => {
-    blockchain.JTOKEN.methods
-      .allowance(blockchain.account, RANDOMNFTAddress)
-      .call({ from: blockchain.account })
-      .then((receipt) => {
-        setApproved(receipt);
-      });
+    callContract(
+      blockchain.JTOKEN,
+      "allowance",
+      blockchain.account,
+      RANDOMNFTAddress,
+      {
+        from: blockchain.account,
+      }
+    ).then((receipt) => {
+      setApproved(receipt);
+    });
   };
 
   const renderBtn = () => {
@@ -164,18 +170,22 @@ const Shop = () => {
   };
 
   const buyNFT = async () => {
-    let amount = Web3.utils.toWei(String("1"), "ether");
+    let amount = parseEther(String("1")).toString();
     if (data.balance > amount) {
       dispatch(setLoadingTrue());
       let tmp_hashedValue = amount + 1111;
-      let hashedValue = Web3.utils.sha3(tmp_hashedValue, { encoding: "hex" });
+      let hashedValue = id(tmp_hashedValue);
       await toast.promise(
-        blockchain.RANDOMNFT.methods
-          .mintNFT(amount, hashedValue)
-          .send({ from: blockchain.account })
-          .once("error", (err) => {
+        sendContract(
+          blockchain.RANDOMNFT,
+          "mintNFT",
+          [amount, hashedValue],
+          blockchain.account
+        )
+          .catch((err) => {
             console.log(err);
             dispatch(setLoadingFalse());
+            throw err;
           })
           .then((receipt) => {
             dispatch(setLoadingFalse());
@@ -194,14 +204,18 @@ const Shop = () => {
 
   const approveNFTAddress = async () => {
     dispatch(setLoadingTrue());
-    let amount = Web3.utils.toWei(String("9999999999"), "ether");
+    let amount = parseEther(String("9999999999")).toString();
     await toast.promise(
-      blockchain.JTOKEN.methods
-        .approve(RANDOMNFTAddress, amount)
-        .send({ from: blockchain.account })
-        .once("error", (err) => {
+      sendContract(
+        blockchain.JTOKEN,
+        "approve",
+        [RANDOMNFTAddress, amount],
+        blockchain.account
+      )
+        .catch((err) => {
           dispatch(setLoadingFalse());
           console.log(err);
+          throw err;
         })
         .then((receipt) => {
           dispatch(setLoadingFalse());

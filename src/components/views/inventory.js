@@ -12,7 +12,8 @@ import nft9 from "../../assets/img/img/home/rare9.gif";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Button, Modal, InputGroup, FormControl } from "react-bootstrap";
-import Web3 from "web3";
+import { parseEther } from "ethers";
+import { sendContract } from "../../wallet/contract";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
@@ -56,12 +57,16 @@ const Inventory = () => {
   const approveMarketplace = async () => {
     dispatch(setLoadingTrue());
     await toast.promise(
-      blockchain.RANDOMNFT.methods
-        .setApprovalForAll(MarketPlaceAddress, true)
-        .send({ from: blockchain.account })
-        .once("error", (err) => {
+      sendContract(
+        blockchain.RANDOMNFT,
+        "setApprovalForAll",
+        [MarketPlaceAddress, true],
+        blockchain.account
+      )
+        .catch((err) => {
           console.log(err);
           dispatch(setLoadingFalse());
+          throw err;
         })
         .then((receipt) => {
           dispatch(setLoadingFalse());
@@ -97,12 +102,16 @@ const Inventory = () => {
     } else if (amount > 0) {
       dispatch(setLoadingTrue());
       await toast.promise(
-        blockchain.MARKETPLACE.methods
-          .createMarketItem(nftid, Web3.utils.toWei(String(amount), "ether"))
-          .send({ from: blockchain.account })
-          .once("error", (err) => {
+        sendContract(
+          blockchain.MARKETPLACE,
+          "createMarketItem",
+          [nftid, parseEther(String(amount)).toString()],
+          blockchain.account
+        )
+          .catch((err) => {
             console.log(err);
             dispatch(setLoadingFalse());
+            throw err;
           })
           .then((receipt) => {
             dispatch(setLoadingFalse());

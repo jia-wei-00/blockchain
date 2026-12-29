@@ -7,6 +7,8 @@ import {
   setLoadingTrue,
   setLoadingFalse,
 } from "../../redux/loading/loadingActions";
+import { id, parseEther } from "ethers";
+import { fromWei, sendContract } from "../../wallet/contract";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -110,7 +112,6 @@ const GlobalStyles = createGlobalStyle`
 `;
 
 const Swap = () => {
-  var Web3 = require("web3");
   const dispatch = useDispatch();
   const blockchain = useSelector((state) => state.blockchain);
   const data = useSelector((state) => state.data);
@@ -118,17 +119,21 @@ const Swap = () => {
 
   const FaucetBtn = async () => {
     dispatch(setLoadingTrue());
-    let amount = Web3.utils.toWei(String("100"), "ether");
+    let amount = parseEther(String("100")).toString();
     let tmp_hashedValue = amount + 1111;
-    let hashedValue = Web3.utils.sha3(tmp_hashedValue, { encoding: "hex" });
+    let hashedValue = id(tmp_hashedValue);
     console.log(hashedValue);
     await toast.promise(
-      blockchain.JTOKEN.methods
-        .JTokenFaucet(amount, hashedValue)
-        .send({ from: blockchain.account })
-        .once("error", (err) => {
+      sendContract(
+        blockchain.JTOKEN,
+        "JTokenFaucet",
+        [amount, hashedValue],
+        blockchain.account
+      )
+        .catch((err) => {
           console.log(err);
           dispatch(setLoadingFalse());
+          throw err;
         })
         .then((receipt) => {
           dispatch(setLoadingFalse());
@@ -240,11 +245,7 @@ const Swap = () => {
                     </p>
                   </li>
                   <li>
-                    <p>
-                      Now you have{" "}
-                      {Web3.utils.fromWei(data.getJTokenBalance, "ether")}{" "}
-                      JTOKEN
-                    </p>
+                    <p>Now you have {fromWei(data.getJTokenBalance)} JTOKEN</p>
                   </li>
                 </ul>
               </Col>
